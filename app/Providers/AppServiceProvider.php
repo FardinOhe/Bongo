@@ -35,7 +35,10 @@ class AppServiceProvider extends ServiceProvider
     private function autoSeedAfterMigrations(): void
     {
         $seed = function (MigrationsEnded|NoPendingMigrations $event): void {
-            $pretend = $event instanceof MigrationsEnded && ! empty($event->options['pretend']);
+            // Dry runs (`migrate --pretend`) must not touch data. NoPendingMigrations carries
+            // no options, so also check the console arguments.
+            $pretend = ($event instanceof MigrationsEnded && ! empty($event->options['pretend']))
+                || in_array('--pretend', $_SERVER['argv'] ?? [], true);
 
             if (! config('app.auto_seed') || $event->method !== 'up' || $pretend) {
                 return;
