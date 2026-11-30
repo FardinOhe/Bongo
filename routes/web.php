@@ -47,23 +47,33 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Run migrations + seeders from the browser (local or live server)
+| Maintenance URLs (local or live server, no terminal needed)
 |--------------------------------------------------------------------------
 |
-|   http://127.0.0.1:8000/system/migrate?token=YOUR_TOKEN        (local)
-|   https://your-domain.com/system/migrate?token=YOUR_TOKEN      (live)
+| Run ALL migrations  = php artisan migrate   (+ seeders)
+|   https://your-domain.com/system/migrate/{MIGRATE_URL_TOKEN}
 |
-| Set MIGRATE_URL_TOKEN in .env to enable it; leave it empty to disable (404).
+| Clear ALL caches    = php artisan optimize:clear
+|   https://your-domain.com/system/clear/{CLEAR_URL_TOKEN}
+|
+| The keys are set in .env. Leave a key empty to switch that URL off (404).
+| (?token=KEY also works instead of /KEY.)
 | Sessions/cookies are skipped because on a brand-new database the sessions
-| table does not exist yet — this route is what creates it.
+| table does not exist yet — the migrate URL is what creates it.
 |
 */
-Route::get('/system/migrate', [SystemController::class, 'migrate'])
-    ->withoutMiddleware([
-        StartSession::class,
-        ShareErrorsFromSession::class,
-        PreventRequestForgery::class, // CSRF check (Laravel 13 name); needs a session — this GET is protected by its own token
-        EncryptCookies::class,
-        AddQueuedCookiesToResponse::class,
-    ])
+$systemMiddlewareSkipped = [
+    StartSession::class,
+    ShareErrorsFromSession::class,
+    PreventRequestForgery::class, // CSRF check (Laravel 13 name); needs a session — these GETs are protected by their own keys
+    EncryptCookies::class,
+    AddQueuedCookiesToResponse::class,
+];
+
+Route::get('/system/migrate/{key?}', [SystemController::class, 'migrate'])
+    ->withoutMiddleware($systemMiddlewareSkipped)
     ->name('system.migrate');
+
+Route::get('/system/clear/{key?}', [SystemController::class, 'clear'])
+    ->withoutMiddleware($systemMiddlewareSkipped)
+    ->name('system.clear');

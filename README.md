@@ -83,18 +83,28 @@ so changes made in phpMyAdmin show up immediately. Set `is_active = 0` to hide a
 Content seeders only fill **empty** tables (a fresh install), so re-running `php artisan migrate` never overwrites or re-adds anything you changed or deleted in the admin panel / phpMyAdmin.
 If the database is unavailable, the site falls back to the content built into `resources/js/data.ts`.
 
-### Run migrations from a URL (local or live server)
+### Maintenance URLs (local or live server, no terminal needed)
 
-For hosts without SSH/terminal access:
+| URL | Same as | Key in `.env` |
+|---|---|---|
+| `/system/migrate/KEY` | `php artisan migrate` (all migration files + seeders) | `MIGRATE_URL_TOKEN` |
+| `/system/clear/KEY` | `php artisan optimize:clear` (config, routes, views, events, app cache, compiled files) | `CLEAR_URL_TOKEN` |
 
-1. Set a long secret in `.env`: `MIGRATE_URL_TOKEN=...` (generate one with `php -r "echo bin2hex(random_bytes(24));"`).
-2. Open:
-   - Local: `http://127.0.0.1:8000/system/migrate?token=YOUR_TOKEN`
-   - Live: `https://your-domain.com/system/migrate?token=YOUR_TOKEN`
-3. The page shows the migration output; seeders run automatically.
-4. **Afterwards, empty `MIGRATE_URL_TOKEN` again** on the live server. With an empty token the URL returns 404.
+1. Add the keys to the server's `.env`:
+   ```
+   MIGRATE_URL_TOKEN=your-migrate-key
+   CLEAR_URL_TOKEN=your-clear-key
+   ```
+2. Open, for example:
+   - Local: `http://127.0.0.1:8000/system/migrate/your-migrate-key`
+   - Live: `https://your-domain.com/system/clear/your-clear-key`
+   (`?token=your-key` also works instead of `/your-key`.)
+3. The page shows what ran. A wrong or empty key returns 404 (page not found).
 
-If you use `php artisan config:cache` on the live server, run `php artisan config:clear` (or re-cache) after changing `.env`.
+The keys are kept only in `.env` (never in the code or on GitHub). Anyone who knows a key can run that
+action, so keep them private; leave a key empty to switch its URL off.
+
+After changing `.env` on a server that uses `php artisan config:cache`, open the clear URL so the new values load.
 
 ## Admin panel
 

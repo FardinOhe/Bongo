@@ -111,6 +111,9 @@ return [
 
     'migrate_token' => env('MIGRATE_URL_TOKEN', ''),
 
+    // clear_token: secret for the /system/clear URL (php artisan optimize:clear). Empty = disabled.
+    'clear_token' => env('CLEAR_URL_TOKEN', ''),
+
     'key' => env('APP_KEY'),
 
     'previous_keys' => [
