@@ -1,0 +1,156 @@
+@import 'tailwindcss';
+
+/* Brand theme (colours, shadows, animations) lives in tailwind.config.js */
+@config '../../tailwind.config.js';
+@source '../views/**/*.blade.php';
+@source '../js/**/*.{ts,tsx}';
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px;
+  }
+  body {
+    @apply bg-white font-sans text-navy antialiased;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-gold ring-offset-2;
+  }
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-navy px-6 py-3 text-sm font-semibold text-white shadow-lift transition duration-300 hover:-translate-y-0.5 hover:bg-royal;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-navy/25 bg-white/80 px-6 py-3 text-sm font-semibold text-navy backdrop-blur transition duration-300 hover:-translate-y-0.5 hover:border-navy;
+  }
+  .gold-text {
+    @apply bg-gradient-to-r from-[#E39A00] via-gold to-[#C98A00] bg-clip-text text-transparent;
+  }
+  .field {
+    @apply w-full rounded-xl border border-navy/15 bg-white px-4 py-3 text-sm text-navy placeholder:text-navy/40 transition focus:border-royal focus:outline-none focus:ring-2 focus:ring-royal/20;
+  }
+}
+
+/* ---------- Premium hero animations ---------- */
+@property --ring-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes kenburns {
+  from { transform: scale(1.02) translate3d(0, 0, 0); }
+  to   { transform: scale(1.14) translate3d(-1.5%, -1%, 0); }
+}
+@keyframes word-up {
+  from { transform: translateY(110%) rotate(3deg); opacity: 0; }
+  to   { transform: translateY(0) rotate(0); opacity: 1; }
+}
+@keyframes gold-shimmer {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+@keyframes soft-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50%      { transform: translate3d(0, -12px, 0); }
+}
+@keyframes ring-spin {
+  to { --ring-angle: 360deg; }
+}
+@keyframes progress {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+@keyframes btn-shine {
+  0%   { transform: translateX(-120%) skewX(-20deg); }
+  60%, 100% { transform: translateX(260%) skewX(-20deg); }
+}
+@keyframes pulse-ring {
+  0%   { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(26px); filter: blur(6px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes orb-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(30px, -40px, 0) scale(1.15); }
+}
+@keyframes scroll-dot {
+  0%   { transform: translateY(0); opacity: 1; }
+  80%  { transform: translateY(12px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 0; }
+}
+
+@keyframes route-fly {
+  0%   { left: 0%; opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
+  12%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  85%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { left: 100%; opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
+}
+.route-plane { animation: route-fly 4.5s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
+
+.kenburns { animation: kenburns 9s ease-out both; }
+.word-mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.08em; }
+.word { display: inline-block; animation: word-up 1s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.gold-shine {
+  background-image: linear-gradient(100deg, #E39A00 0%, #FFD66B 25%, #F4A900 45%, #FFE9A8 55%, #F4A900 70%, #E39A00 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gold-shimmer 6s linear infinite;
+}
+.soft-float { animation: soft-float 6s ease-in-out infinite; }
+.rise-in { animation: rise-in 1s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.gold-ring {
+  background: conic-gradient(from var(--ring-angle), #F4A900, #FFE9A8 20%, transparent 35%, #0757B8 55%, transparent 70%, #F4A900);
+  animation: ring-spin 7s linear infinite;
+}
+.progress-fill { transform-origin: left; animation: progress linear forwards; }
+.btn-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: btn-shine 3.6s ease-in-out infinite;
+}
+.pulse-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  animation: pulse-ring 2s ease-out infinite;
+}
+.orb { animation: orb-drift 14s ease-in-out infinite; }
+.scroll-dot { animation: scroll-dot 1.8s ease-in-out infinite; }
+.parallax { transform: translate3d(calc(var(--mx, 0) * var(--depth, 10px)), calc(var(--my, 0) * var(--depth, 10px)), 0); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+}
