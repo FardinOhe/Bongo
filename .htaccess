@@ -1,0 +1,26 @@
+# ---------------------------------------------------------------------------
+# Bongo Overseas - root .htaccess for shared hosting (cPanel / LiteSpeed / Apache)
+#
+# Laravel's entry point is public/index.php. When the domain's document root is
+# this project folder (e.g. public_html) instead of public/, the server finds no
+# index file and shows "403 Forbidden". This file forwards every request into
+# public/ and blocks direct access to private files.
+#
+# Not needed (and simply ignored) when the document root already points to public/.
+# ---------------------------------------------------------------------------
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Never serve private files from the project root (extra safety)
+    RewriteRule ^(\.env.*|\.git.*|composer\.(json|lock)|package(-lock)?\.json|artisan|phpunit\.xml)$ - [F,L,NC]
+
+    # Forward every request into public/ - so app/, config/, vendor/, storage/
+    # etc. can never be opened directly from the browser
+
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# If mod_rewrite is unavailable, at least open the Laravel front controller
+DirectoryIndex public/index.php index.php

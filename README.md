@@ -140,15 +140,49 @@ php artisan tinker --execute="App\Models\Enquiry::latest()->get(['name','email',
 
 No email notification is sent yet — add a Mailable in `EnquiryController` once mail is configured in `.env`.
 
-## Deploy
+## Deploy on Hostinger (Git + SSH)
 
-1. Upload the project (without `node_modules`) to a PHP 8.2+ host.
-2. `composer install --no-dev --optimize-autoloader`
-3. `cp .env.example .env`, set `APP_NAME="Bongo Overseas"`, `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, database settings, then `php artisan key:generate`
-4. `php artisan migrate --force`
-5. `npm ci && npm run build` (or upload the built `public/build` folder)
-6. `php artisan config:cache && php artisan route:cache`
-7. Point the web server's document root to `public/`.
+The site is deployed with **hPanel → Advanced → Git** from GitHub into `public_html`.
+GitHub contains the code, the root `.htaccess` (forwards every request into `public/`) and the built
+CSS/JS in `public/build` — but **not** `vendor/` or `.env`, so those are created once over SSH.
+
+**One-time setup**
+
+1. hPanel → **Advanced → PHP Configuration** → choose **PHP 8.3** (Laravel 13 needs 8.3+).
+2. hPanel → **Advanced → Git** → *Deploy* (pull the latest `main`).
+3. hPanel → **Advanced → SSH Access**, connect, then run:
+   ```bash
+   cd ~/domains/bongooverseas.com/public_html
+   composer install --no-dev --optimize-autoloader
+   cp .env.example .env
+   php artisan key:generate
+   nano .env        # fill in the values below, save with Ctrl+O, Enter, Ctrl+X
+   php artisan migrate --force
+   ```
+   `.env` values to set:
+   ```
+   APP_ENV=production
+   APP_DEBUG=false
+   APP_URL=https://bongooverseas.com
+   DB_HOST=localhost
+   DB_DATABASE=u123456789_bongo      # from hPanel → Databases
+   DB_USERNAME=u123456789_bongo
+   DB_PASSWORD=your-database-password
+   ADMIN_EMAIL=info@bongo.com
+   ADMIN_PASSWORD=a-strong-password
+   MIGRATE_URL_TOKEN=your-migrate-key
+   CLEAR_URL_TOKEN=your-clear-key
+   ```
+   (If you imported `bongo_overseas_live.sql` in phpMyAdmin, `migrate` simply reports “Nothing to migrate”.)
+
+**Every update afterwards**
+
+1. Push to GitHub → hPanel → Git → *Deploy*.
+2. Open `https://bongooverseas.com/system/migrate/your-migrate-key` (new migrations) and
+   `https://bongooverseas.com/system/clear/your-clear-key` (fresh caches).
+   Only if `composer.json` changed: SSH `composer install --no-dev --optimize-autoloader`.
+
+After changing frontend code, run `npm run build` locally and commit `public/build` — the server does not build assets.
 
 ## Notes
 
